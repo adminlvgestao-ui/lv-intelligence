@@ -68,7 +68,7 @@ reset role;
 -- ===== Verificações como postgres =====
 select is((select name from public.clients where id = 'b1b1b1b1-b1b1-b1b1-b1b1-b1b1b1b1b1b1'), 'Cliente B', '19. cliente de B permaneceu intacto');
 select throws_ok($$delete from public.clients where id = 'a1a1a1a1-a1a1-a1a1-a1a1-a1a1a1a1a1a1'$$, 'P0001', null, '20. exclusão física bloqueada até para o dono do banco');
-select throws_ok($$truncate public.clients$$, 'P0001', null, '21. TRUNCATE bloqueado');
+select throws_ok($$truncate public.audit_log$$, 'P0001', null, '21. TRUNCATE bloqueado');
 select throws_ok($$insert into public.properties (organization_id, client_id, name, property_type) values ('11111111-1111-1111-1111-111111111111', 'b1b1b1b1-b1b1-b1b1-b1b1-b1b1b1b1b1b1', 'Imóvel cruzado', 'condominio')$$, '23503', null, '22. FK composta impede ligar registro de uma organização a pai de outra');
 select lives_ok($$insert into public.properties (organization_id, client_id, name, property_type) values ('11111111-1111-1111-1111-111111111111', 'a1a1a1a1-a1a1-a1a1-a1a1-a1a1a1a1a1a1', 'Imóvel A', 'condominio')$$, '23. controle: empreendimento válido é aceito');
 select is((select count(*)::int from pg_tables where schemaname = 'public' and not rowsecurity), 0, '24. todas as tabelas de public têm RLS ativado');
