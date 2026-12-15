@@ -152,7 +152,7 @@ select 'triggers', coalesce(md5(string_agg(c.relname || ':' || t.tgname || ':' |
   from pg_trigger t join pg_class c on c.oid = t.tgrelid join pg_namespace n on n.oid = c.relnamespace
   where n.nspname = 'public' and not t.tgisinternal
 union all
-select 'table_acl', coalesce(md5(string_agg(c.relname || '|' || c.relkind || '|' ||
+select 'table_acl', coalesce(md5(string_agg(c.relname || '|' || c.relkind::text || '|' ||
     coalesce((select string_agg(coalesce(r.rolname, 'PUBLIC') || ':' || a.privilege_type, ',' order by coalesce(r.rolname, 'PUBLIC'), a.privilege_type)
               from aclexplode(coalesce(c.relacl, acldefault(case c.relkind when 'S' then 's' else 'r' end, c.relowner))) a left join pg_roles r on r.oid = a.grantee), ''),
     E'\n' order by c.relname)), 'vazio')
