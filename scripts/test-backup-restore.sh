@@ -165,7 +165,7 @@ select 'schema_acl', coalesce(md5(string_agg(n.nspname || '|' || n.nspowner::reg
     E'\n' order by n.nspname)), 'vazio')
   from pg_namespace n where n.nspname in ('public', 'private')
 union all
-select 'default_acl', coalesce(md5(string_agg(d.defaclrole::regrole::text || '|' || d.defaclobjtype || '|' ||
+select 'default_acl', coalesce(md5(string_agg(d.defaclrole::regrole::text || '|' || d.defaclobjtype::text || '|' ||
     coalesce((select string_agg(coalesce(r.rolname, 'PUBLIC') || ':' || a.privilege_type, ',' order by coalesce(r.rolname, 'PUBLIC'), a.privilege_type)
               from aclexplode(d.defaclacl) a left join pg_roles r on r.oid = a.grantee), ''),
     E'\n' order by d.defaclrole::regrole::text, d.defaclobjtype)), 'vazio')
