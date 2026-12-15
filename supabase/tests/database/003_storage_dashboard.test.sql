@@ -24,7 +24,7 @@ select throws_ok($$insert into storage.objects (bucket_id, name) values ('projec
 select is((select count(*)::int from storage.objects where bucket_id = 'project-files'), 1, '4. A enxerga somente os próprios arquivos');
 select throws_ok($$update storage.objects set name = '22222222-2222-2222-2222-222222222222/proj/a.jpg' where name = '11111111-1111-1111-1111-111111111111/proj/a.jpg'$$, '42501', null, '5. A não move arquivo para a pasta de B');
 -- A proteção nativa do Storage rejeita exclusão direta; arquivos devem ser removidos via Storage API.
-select throws_ok($$delete from storage.objects where name = '11111111-1111-1111-1111-111111111111/proj/a.jpg'$$, 'P0001', null, '6. exclusão direta bloqueada pelo Storage');
+select throws_ok($$delete from storage.objects where name = '11111111-1111-1111-1111-111111111111/proj/a.jpg'$$, '42501', null, '6. exclusão direta bloqueada pelo Storage');
 select is((public.dashboard_summary() ->> 'clients')::int, 0, '7. dashboard_summary executa para o usuário autenticado com 2FA');
 reset role;
 
