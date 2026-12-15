@@ -1,0 +1,69 @@
+name: CI — verificação completa
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Instalar dependências
+        run: npm install --no-audit --no-fund
+
+      - name: Verificação de tipos
+        run: npm run typecheck
+
+      - name: Testes (vitest + testes estáticos, de guardas, de provisionamento e TOTP)
+        run: npm test
+
+      - name: Build da aplicação
+        run: npm run build
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      # A migração 0004 é retirada ANTES de subir o banco para depois ser aplicada sobre dados existentes.
+      - name: Separar a migração 0004 (teste de migração sobre dados)
+        run: |
+          mkdir -p /tmp/migracoes-pendentes
+          mv supabase/migrations/20260101000004_*.sql /tmp/migracoes-pendentes/
+
+      - name: Subir Supabase local (migrações 0001–0003 do zero)
+        run: supabase start -x studio,imgproxy,edge-runtime,logflare,vector
+
+      - name: Provisionamento do administrador, cadastro público e recusa sem convite órfão
+        run: bash scripts/test-provisioning.sh
+
+      - name: Migração nova sobre banco com dados
+        run: bash scripts/test-migration-over-data.sh
+
+      - name: Testes do banco (RLS, auditoria, storage) — JWT SIMULADO
+        run: supabase test db
+
+      - name: Backup e restauração (banco + metadados + conteúdo) — DESTRUTIVO, SOMENTE LOCAL
+        run: bash scripts/test-backup-restore.sh
+        env:
+          # Autorização explícita da operação destrutiva (banco local descartável do CI).
+          LV_CONFIRMA_DESTRUICAO_LOCAL: SIM-APAGAR-BANCO-LOCAL-DESCARTAVEL
+
+      - name: Testes do banco novamente, após a restauração
+        run: supabase test db
+
+      - name: Fluxo REAL de MFA (GoTrue local) — login, TOTP, aal2
+        run: bash scripts/test-mfa-real.sh
+
+      - name: Encerrar Supabase local
+        if: always()
+        run: supabase stop --no-backup
