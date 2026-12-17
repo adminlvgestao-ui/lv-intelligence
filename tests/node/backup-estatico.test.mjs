@@ -54,7 +54,7 @@ test("restauração segue a ordem de dependência", () => {
   const r = at("RESTAURAÇÃO (ordem");
   const ordem = [
     "qa < \"$WORK/default_acl.sql\"",
-    "pg_restore -U postgres",
+    "pg_restore -U supabase_admin",
     "qa < \"$WORK/schema_acl.sql\"",
     "q < \"$WORK/storage_policies.sql\"",
     "api_bucket_create",

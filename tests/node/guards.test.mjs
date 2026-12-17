@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 
 const FRASE = "SIM-APAGAR-BANCO-LOCAL-DESCARTAVEL";
-const cleanEnv = { PATH: process.env.PATH, HOME: process.env.HOME };
+const cleanEnv = { PATH: process.env.PATH, HOME: process.env.HOME, ...(process.env.TMPDIR ? { TMPDIR: process.env.TMPDIR } : {}) };
 const run = (cmd, args, env = {}) => spawnSync(cmd, args, { env: { ...cleanEnv, ...env }, encoding: "utf8" });
 
 test("backup destrutivo: recusa sem autorização explícita", () => {
