@@ -345,6 +345,9 @@ echo "perda confirmada: public e private ausentes; políticas, bucket, registros
 # =============================== 4) RESTAURAÇÃO ===============================
 echo "== RESTAURAÇÃO (ordem de dependência) =="
 qa < "$WORK/default_acl.sql"                                   # privilégios padrão da plataforma
+docker exec -i "$C" pg_restore -f - < "$WORK/lv_backup.dump" | grep -ni -B 3 -A 3 "ALTER DEFAULT PRIVILEGES" > "$WORK/default_acl_dump.txt" || true
+echo "== ACLs DE DEFAULT ENCONTRADAS NO DUMP =="
+cat "$WORK/default_acl_dump.txt"
 set +e
 docker exec -i "$C" pg_restore -U postgres -d postgres < "$WORK/lv_backup.dump" 2> "$WORK/restore.log"
 set -e
