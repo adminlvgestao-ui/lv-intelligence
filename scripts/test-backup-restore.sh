@@ -346,7 +346,7 @@ echo "perda confirmada: public e private ausentes; políticas, bucket, registros
 echo "== RESTAURAÇÃO (ordem de dependência) =="
 qa < "$WORK/default_acl.sql"                                   # privilégios padrão da plataforma
 set +e
-docker exec -i "$C" pg_restore -U supabase_admin -d postgres --no-owner < "$WORK/lv_backup.dump" 2> "$WORK/restore.log"
+docker exec -i "$C" pg_restore -U postgres -d postgres < "$WORK/lv_backup.dump" 2> "$WORK/restore.log"
 set -e
 # Único erro tolerado: o dump trazer CREATE SCHEMA public e o schema já ter sido recriado.
 BAD_ERRORS="$(grep -E '^pg_restore: error' "$WORK/restore.log" | grep -v 'schema "public" already exists' || true)"
