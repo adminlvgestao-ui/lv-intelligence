@@ -67,3 +67,15 @@ jobs:
       - name: Encerrar Supabase local
         if: always()
         run: supabase stop --no-backup
+
+      - name: Preservar diagnóstico do backup e restauração
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: diagnostico-backup-restore
+          path: |
+            /tmp/lv-backup.*/restore.log
+            /tmp/lv-backup.*/toc.txt
+            /tmp/lv-backup.*/default_acl_dump.txt
+            /tmp/lv-backup.*/default_acl.sql
+          if-no-files-found: warn
