@@ -61,6 +61,9 @@ test("restauração segue a ordem de dependência", () => {
     "api_put \"$b\" \"$name\" \"$mime\"",
   ].map((k) => at(k, r));
   assert.deepEqual([...ordem].sort((a, b) => a - b), ordem);
+  assert.ok(script.includes("DEFAULT ACL public DEFAULT PRIVILEGES"));
+  assert.ok(script.includes("cat > /tmp/lv-restore.toc"));
+  assert.ok(script.includes("-L /tmp/lv-restore.toc"));
 });
 
 test("buckets.json é escrito E lido na restauração (não é arquivo morto)", () => {

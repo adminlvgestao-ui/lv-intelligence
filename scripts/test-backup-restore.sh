@@ -348,8 +348,11 @@ qa < "$WORK/default_acl.sql"                                   # privilégios pa
 docker exec -i "$C" pg_restore -f - < "$WORK/lv_backup.dump" | grep -ni -B 3 -A 3 "ALTER DEFAULT PRIVILEGES" > "$WORK/default_acl_dump.txt" || true
 echo "== ACLs DE DEFAULT ENCONTRADAS NO DUMP =="
 cat "$WORK/default_acl_dump.txt"
+# Remove somente DEFAULT ACL de public, já restaurados separadamente acima.
+grep -vE '^[0-9]+;[[:space:]]+[0-9]+[[:space:]]+[0-9]+[[:space:]]+DEFAULT ACL public DEFAULT PRIVILEGES ' "$WORK/toc.txt" > "$WORK/restore.toc"
+docker exec -i "$C" sh -c 'cat > /tmp/lv-restore.toc' < "$WORK/restore.toc"
 set +e
-docker exec -i "$C" pg_restore -U postgres -d postgres < "$WORK/lv_backup.dump" 2> "$WORK/restore.log"
+docker exec -i "$C" pg_restore -U postgres -d postgres -L /tmp/lv-restore.toc < "$WORK/lv_backup.dump" 2> "$WORK/restore.log"
 set -e
 # Único erro tolerado: o dump trazer CREATE SCHEMA public e o schema já ter sido recriado.
 BAD_ERRORS="$(grep -E '^pg_restore: error' "$WORK/restore.log" | grep -v 'schema "public" already exists' || true)"
