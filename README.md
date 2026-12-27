@@ -5,18 +5,18 @@ Plataforma **privada** de consultoria, diagnóstico, planejamento e gestão estr
 ## Status
 
 **Fase 1 · Etapa 1.1 (revisada) — fundação do banco de dados e da segurança.**
-Código escrito e revisado; **a validação em PostgreSQL/Supabase real ainda NÃO foi executada** (depende do GitHub Actions).
+Código escrito e revisado. **Validação real em PostgreSQL/Supabase concluída no GitHub Actions** ([execução 52165080838](https://github.com/adminlvgestao-ui/lv-intelligence/actions/runs/52165080838)).
 Veja `docs/TESTES.md` para a matriz completa do que foi executado e do que está pendente.
 
 | Item | Situação |
 |---|---|
 | Estrutura Next.js + TypeScript + Tailwind | escrita |
-| Banco (organização, perfis, auditoria, clientes, empreendimentos, projetos, vistorias, arquivos) — 4 migrações versionadas | escrito, não executado |
-| RLS em todas as tabelas, exigindo sessão aal2 | escrito; testes com JWT **simulado** pendentes |
-| Fluxo **real** de MFA (TOTP no GoTrue local) | teste escrito, **não executado**; interface de 2FA só na Etapa 1.2 |
-| Auditoria imutável e **minimizada (LGPD)** | escrita; limitações em `docs/AUDITORIA_LGPD.md` |
-| Backup/restauração com perda completa (public + private, políticas e buckets do Storage, arquivos) em 3 componentes | teste escrito e revisado, **não executado**; `auth`/2FA fora do backup; produção sem backup configurado |
-| Provisionamento seguro do administrador | verificações antes do convite testadas com Supabase falso (✅); fluxo real pendente |
+| Banco (organização, perfis, auditoria, clientes, empreendimentos, projetos, vistorias, arquivos) — 4 migrações versionadas | migrações 0001–0003 aplicadas do zero; 0004 aplicada e reaplicada sobre dados existentes sem alterá-los (CI ✅) |
+| RLS em todas as tabelas, exigindo sessão aal2 | testes pgTAP com JWT simulado: 58 asserções de RLS, auditoria e Storage passaram (CI ✅) |
+| Fluxo **real** de MFA (TOTP no GoTrue local) | login por senha, restrições aal1, TOTP incorreto recusado e correto aceito; JWT aal2 e isolamento verificados (CI ✅); interface de 2FA só na Etapa 1.2 |
+| Auditoria imutável e **minimizada (LGPD)** | testes pgTAP passaram; limitações em `docs/AUDITORIA_LGPD.md` |
+| Backup/restauração com perda completa (public + private, políticas e buckets do Storage, arquivos) em 3 componentes | teste preservado para workflow manual, **não executado**; `auth`/2FA fora do backup; produção sem backup configurado |
+| Provisionamento seguro do administrador | fluxo real passou: provisionamento idempotente, cadastro público recusado e segundo administrador recusado sem convite órfão (CI ✅) |
 | Login, recuperação de senha, painel | **Etapa 1.2 — não iniciada** |
 
 ## Estrutura
@@ -29,7 +29,8 @@ supabase/tests/database/   testes pgTAP: isolamento, 2FA, auditoria, storage
 scripts/                   provisionamento do admin; testes de backup/restauração
 tests/unit/                testes (vitest) de variáveis de ambiente e segurança do código
 tests/node/                testes (node:test): SQL estático, guardas dos scripts, desenho do backup, provisionamento, TOTP
-.github/workflows/ci.yml   executa TODOS os testes automaticamente a cada envio
+.github/workflows/ci.yml   executa os testes não destrutivos automaticamente a cada envio
+.github/workflows/backup-restore-manual.yml   teste destrutivo de backup/restauração, somente manual
 ```
 
 ## Princípios de segurança
@@ -45,4 +46,4 @@ tests/node/                testes (node:test): SQL estático, guardas dos script
 
 - O superusuário do PostgreSQL pode, em tese, desativar gatilhos e adulterar o histórico. Mitigação proposta (exportação externa com Object Lock e encadeamento de hashes) **não está implementada** — `docs/AUDITORIA_LGPD.md`.
 - O teste de restauração valida o **procedimento** em ambiente local. Backups gerenciados de produção dependem de plano pago e de configuração externa — `docs/BACKUP.md`. Nada foi contratado.
-- Testes de banco com JWT simulado **não** comprovam o MFA; o fluxo real tem teste próprio, ainda não executado.
+- Testes de banco com JWT simulado **não** comprovam o MFA; o fluxo real é validado separadamente no GoTrue local.
