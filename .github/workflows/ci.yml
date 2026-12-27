@@ -7,17 +7,17 @@ on:
 
 jobs:
   verificar:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: 22
+          node-version: 22.24.0
 
       - name: Instalar dependências
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
 
       - name: Verificação de tipos
         run: npm run typecheck
@@ -30,9 +30,9 @@ jobs:
         env:
           NEXT_TELEMETRY_DISABLED: "1"
 
-      - uses: supabase/setup-cli@v1
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3
         with:
-          version: latest
+          version: 3.8.0
 
       # A migração 0004 é retirada ANTES de subir o banco para depois ser aplicada sobre dados existentes.
       - name: Separar a migração 0004 (teste de migração sobre dados)
@@ -52,30 +52,9 @@ jobs:
       - name: Testes do banco (RLS, auditoria, storage) — JWT SIMULADO
         run: supabase test db
 
-      - name: Backup e restauração (banco + metadados + conteúdo) — DESTRUTIVO, SOMENTE LOCAL
-        run: bash scripts/test-backup-restore.sh
-        env:
-          # Autorização explícita da operação destrutiva (banco local descartável do CI).
-          LV_CONFIRMA_DESTRUICAO_LOCAL: SIM-APAGAR-BANCO-LOCAL-DESCARTAVEL
-
-      - name: Testes do banco novamente, após a restauração
-        run: supabase test db
-
       - name: Fluxo REAL de MFA (GoTrue local) — login, TOTP, aal2
         run: bash scripts/test-mfa-real.sh
 
       - name: Encerrar Supabase local
         if: always()
         run: supabase stop --no-backup
-
-      - name: Preservar diagnóstico do backup e restauração
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: diagnostico-backup-restore
-          path: |
-            /tmp/lv-backup.*/restore.log
-            /tmp/lv-backup.*/toc.txt
-            /tmp/lv-backup.*/default_acl_dump.txt
-            /tmp/lv-backup.*/default_acl.sql
-          if-no-files-found: warn

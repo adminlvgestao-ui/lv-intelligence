@@ -1,0 +1,64 @@
+name: Backup e restauração — teste manual
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup-restore:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22.24.0
+
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3
+        with:
+          version: 3.8.0
+
+      # Use a preparação do CI para manter a mesma base descartável de migrações e dados.
+      - name: Separar a migração 0004 (teste de migração sobre dados)
+        run: |
+          mkdir -p /tmp/migracoes-pendentes
+          mv supabase/migrations/20260101000004_*.sql /tmp/migracoes-pendentes/
+
+      - name: Subir Supabase local (migrações 0001–0003 do zero)
+        run: supabase start -x studio,imgproxy,edge-runtime,logflare,vector
+
+      - name: Provisionamento do administrador, cadastro público e recusa sem convite órfão
+        run: bash scripts/test-provisioning.sh
+
+      - name: Migração nova sobre banco com dados
+        run: bash scripts/test-migration-over-data.sh
+
+      - name: Testes do banco (RLS, auditoria, storage) — JWT SIMULADO
+        run: supabase test db
+
+      - name: Backup e restauração (banco + metadados + conteúdo) — DESTRUTIVO, SOMENTE LOCAL
+        run: bash scripts/test-backup-restore.sh
+        env:
+          LV_CONFIRMA_DESTRUICAO_LOCAL: SIM-APAGAR-BANCO-LOCAL-DESCARTAVEL
+
+      - name: Testes do banco novamente, após a restauração
+        run: supabase test db
+
+      - name: Encerrar Supabase local
+        if: always()
+        run: supabase stop --no-backup
+
+      - name: Preservar diagnóstico do backup e restauração
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: diagnostico-backup-restore
+          path: |
+            /tmp/lv-backup.*/restore.log
+            /tmp/lv-backup.*/toc.txt
+            /tmp/lv-backup.*/default_acl_dump.txt
+            /tmp/lv-backup.*/default_acl.sql
+          if-no-files-found: warn
