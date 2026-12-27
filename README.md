@@ -13,11 +13,11 @@ Veja `docs/TESTES.md` para a matriz completa do que foi executado e do que está
 | Estrutura Next.js + TypeScript + Tailwind | escrita |
 | Banco (organização, perfis, auditoria, clientes, empreendimentos, projetos, vistorias, arquivos) — 4 migrações versionadas | migrações 0001–0003 aplicadas do zero; 0004 aplicada e reaplicada sobre dados existentes sem alterá-los (CI ✅) |
 | RLS em todas as tabelas, exigindo sessão aal2 | testes pgTAP com JWT simulado: 58 asserções de RLS, auditoria e Storage passaram (CI ✅) |
-| Fluxo **real** de MFA (TOTP no GoTrue local) | login por senha, restrições aal1, TOTP incorreto recusado e correto aceito; JWT aal2 e isolamento verificados (CI ✅); interface de 2FA só na Etapa 1.2 |
+| Fluxo **real** de MFA (TOTP no GoTrue local) | login por senha, restrições aal1, TOTP incorreto recusado e correto aceito; JWT aal2 e isolamento verificados (CI ✅) |
 | Auditoria imutável e **minimizada (LGPD)** | testes pgTAP passaram; limitações em `docs/AUDITORIA_LGPD.md` |
 | Backup/restauração com perda completa (public + private, políticas e buckets do Storage, arquivos) em 3 componentes | teste preservado para workflow manual, **não executado**; `auth`/2FA fora do backup; produção sem backup configurado |
 | Provisionamento seguro do administrador | fluxo real passou: provisionamento idempotente, cadastro público recusado e segundo administrador recusado sem convite órfão (CI ✅) |
-| Login, recuperação de senha, painel | **Etapa 1.2 — não iniciada** |
+| Login, recuperação de senha, 2FA e página inicial protegida | implementação da Etapa 3 em branch; publicação hospedada pendente de configurar os projetos e variáveis de ambiente |
 
 ## Estrutura
 
