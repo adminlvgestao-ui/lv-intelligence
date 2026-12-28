@@ -9,3 +9,137 @@
 body {
   @apply bg-lv-900 text-lv-text antialiased;
 }
+
+button,
+input {
+  font: inherit;
+}
+
+.auth-shell,
+.dashboard-shell {
+  @apply flex min-h-screen items-center justify-center px-4 py-10;
+  background:
+    radial-gradient(ellipse at 10% 10%, rgb(34 211 197 / 9%), transparent 35%),
+    radial-gradient(ellipse at 90% 90%, rgb(30 111 217 / 10%), transparent 36%),
+    #07121f;
+}
+
+.auth-card,
+.dashboard-card {
+  @apply w-full rounded-2xl border border-white/10 bg-lv-800/90 p-6 shadow-2xl sm:p-9;
+  max-width: 32rem;
+}
+
+.brand {
+  @apply mb-8 flex items-center gap-4;
+}
+
+.brand img {
+  @apply shrink-0;
+}
+
+.eyebrow {
+  @apply mb-2 text-xs font-semibold tracking-[0.18em] text-lv-accent;
+}
+
+.auth-card h1,
+.dashboard-card h1 {
+  @apply text-2xl font-semibold leading-tight tracking-tight sm:text-3xl;
+}
+
+.form-stack {
+  @apply flex flex-col gap-3;
+}
+
+.form-stack label {
+  @apply mt-2 text-sm font-medium text-lv-text;
+}
+
+.form-stack input {
+  @apply min-h-12 w-full rounded-lg border border-white/15 bg-lv-900 px-4 text-base text-white outline-none transition;
+}
+
+.form-stack input:focus {
+  @apply border-lv-accent ring-2 ring-lv-accent/20;
+}
+
+.primary-button,
+.secondary-button {
+  @apply min-h-12 rounded-lg px-5 font-semibold transition disabled:cursor-not-allowed disabled:opacity-60;
+}
+
+.primary-button {
+  @apply mt-3 bg-lv-accent text-lv-900 hover:bg-teal-300;
+}
+
+.secondary-button {
+  @apply border border-white/20 text-lv-text hover:bg-white/10;
+}
+
+.text-button {
+  @apply self-center py-2 text-sm text-lv-accent underline-offset-4 hover:underline;
+}
+
+.muted,
+.footer-note {
+  @apply text-sm leading-6 text-lv-muted;
+}
+
+.footer-note {
+  @apply mt-8 border-t border-white/10 pt-5 text-center text-xs;
+}
+
+.feedback {
+  @apply mt-5 rounded-lg border px-4 py-3 text-sm leading-6;
+}
+
+.feedback.error {
+  @apply border-red-400/30 bg-red-950/40 text-red-200;
+}
+
+.feedback.success {
+  @apply border-emerald-400/30 bg-emerald-950/40 text-emerald-200;
+}
+
+.totp-instructions {
+  @apply rounded-xl border border-white/10 bg-lv-900/70 p-4 text-sm leading-6;
+}
+
+.secret-code,
+.uri-code {
+  @apply block break-all rounded-lg bg-black/30 p-3 font-mono text-sm text-lv-accent;
+}
+
+.totp-qr {
+  @apply mx-auto rounded-lg bg-white p-2;
+  width: 12rem;
+  height: 12rem;
+}
+
+.auth-card details summary {
+  @apply cursor-pointer py-2 text-sm text-lv-accent;
+}
+
+.dashboard-card {
+  max-width: 48rem;
+}
+
+.dashboard-heading {
+  @apply flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between;
+}
+
+.profile-details {
+  @apply my-8 grid gap-4 sm:grid-cols-2;
+}
+
+.profile-details div {
+  @apply rounded-xl border border-white/10 bg-lv-900/60 p-4;
+}
+
+.profile-details dt {
+  @apply mb-2 text-xs uppercase tracking-wider text-lv-muted;
+}
+
+.profile-details dd {
+  @apply break-words font-medium text-white;
+}

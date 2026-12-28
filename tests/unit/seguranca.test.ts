@@ -33,6 +33,13 @@ describe("segredos fora do código do navegador", () => {
     expect(ignore).toMatch(/^\.env$/m);
     expect(ignore).toMatch(/^\.env\.\*$/m);
   });
+
+  it("não oferece cadastro público e mantém o signup desabilitado", () => {
+    const login = readFileSync(path.join(root, "src/app/page.tsx"), "utf8");
+    const authConfig = readFileSync(path.join(root, "supabase/config.toml"), "utf8");
+    expect(login).not.toMatch(/auth\.signUp\s*\(/);
+    expect(authConfig).toMatch(/^enable_signup = false$/m);
+  });
 });
 
 describe("cabeçalhos HTTP de segurança", () => {
