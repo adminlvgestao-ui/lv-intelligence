@@ -58,7 +58,7 @@ select throws_ok($$update public.audit_log set action = 'x'$$, 'P0001', null, '1
 select throws_ok($$delete from public.audit_log$$, 'P0001', null, '17. nem o dono do banco apaga o audit_log');
 select throws_ok($$truncate public.audit_log$$, 'P0001', null, '18. TRUNCATE do audit_log bloqueado');
 set local role service_role;
-select throws_ok($$update public.audit_log set action = 'x'$$, 'P0001', null, '19. nem a service_role altera o audit_log');
+select throws_ok($$update public.audit_log set action = 'x'$$, '42501', null, '19. service_role não pode alterar audit_log sem privilégio');
 reset role;
 select ok(exists (select 1 from pg_trigger where tgrelid = 'public.audit_log'::regclass and tgname = 'audit_log_no_update_delete'), '20. gatilho de imutabilidade existe');
 select ok(exists (select 1 from pg_trigger where tgrelid = 'public.audit_log'::regclass and tgname = 'audit_log_no_truncate'), '21. gatilho anti-TRUNCATE existe');

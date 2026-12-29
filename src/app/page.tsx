@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { getTotpFactorPlan } from "@/lib/auth-flow";
+import { getRecoveryErrorMessage, getTotpFactorPlan, getTotpQrCodeSrc } from "@/lib/auth-flow";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 
 type LoginStep = "loading" | "login" | "mfa" | "recovery";
@@ -23,6 +23,7 @@ export default function Home() {
   const [step, setStep] = useState<LoginStep>("loading");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [code, setCode] = useState("");
   const [totpSetup, setTotpSetup] = useState<TotpSetup | null>(null);
   const [enrolling, setEnrolling] = useState(false);
@@ -175,7 +176,7 @@ export default function Home() {
     const { error: recoveryError } = await supabase.auth.resetPasswordForEmail(email, {
       redirectTo: `${window.location.origin}/auth/callback?next=/reset-password`,
     });
-    if (recoveryError) setError(messageFromError(recoveryError));
+    if (recoveryError) setError(getRecoveryErrorMessage(recoveryError));
     else setNotice("Se o e-mail estiver cadastrado, você receberá instruções para redefinir a senha.");
     setBusy(false);
   }
@@ -202,7 +203,22 @@ export default function Home() {
             <label htmlFor="email">E-mail</label>
             <input id="email" type="email" autoComplete="username" required value={email} onChange={(event) => setEmail(event.target.value)} />
             <label htmlFor="password">Senha</label>
-            <input id="password" type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} />
+            <div className="password-input-wrap">
+              <input id="password" type={showPassword ? "text" : "password"} autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} />
+              <button
+                className="password-toggle"
+                type="button"
+                aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
+                aria-pressed={showPassword}
+                onClick={() => setShowPassword((visible) => !visible)}
+              >
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                  <path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z" />
+                  <circle cx="12" cy="12" r="2.5" />
+                  {showPassword && <path d="m4 4 16 16" />}
+                </svg>
+              </button>
+            </div>
             <button className="primary-button" type="submit" disabled={busy || !supabase}>{busy ? "Entrando…" : "Entrar"}</button>
             <button className="text-button" type="button" onClick={() => { setError(""); setNotice(""); setStep("recovery"); }}>
               Esqueci minha senha
@@ -235,10 +251,10 @@ export default function Home() {
             )}
             {totpSetup.uri && enrolling && <details><summary>Configuração manual</summary><code className="uri-code">{totpSetup.uri}</code></details>}
             <label htmlFor="totp-code">Código de verificação</label>
-            {totpSetup.qrCode && enrolling && (
+            {getTotpQrCodeSrc(totpSetup.qrCode) && enrolling && (
               <img
                 className="totp-qr"
-                src={`data:image/svg+xml;utf-8,${encodeURIComponent(totpSetup.qrCode)}`}
+                src={getTotpQrCodeSrc(totpSetup.qrCode) ?? undefined}
                 alt="QR code para configurar o aplicativo autenticador"
                 width={192}
                 height={192}

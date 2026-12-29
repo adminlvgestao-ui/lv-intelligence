@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { getAuthCallbackDestination, parseAuthCallbackFragment } from "@/lib/auth-flow";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 
 export default function AuthCallback() {
@@ -14,23 +15,43 @@ export default function AuthCallback() {
     if (started.current) return;
     started.current = true;
     let active = true;
-    const params = new URLSearchParams(window.location.search);
-    const code = params.get("code");
-    const next = params.get("next") === "/reset-password" ? "/reset-password" : "/";
-    if (!code) {
-      setError("O link está incompleto ou expirou. Solicite um novo e-mail de recuperação.");
-      return;
-    }
-    try {
+    async function validateLink() {
+      const params = new URLSearchParams(window.location.search);
+      const code = params.get("code");
       const supabase = createSupabaseBrowserClient();
-      supabase.auth.exchangeCodeForSession(code).then(({ error: exchangeError }) => {
+
+      if (code) {
+        const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(code);
         if (!active) return;
-        if (exchangeError) setError("O link expirou ou já foi usado. Solicite um novo e-mail de recuperação.");
-        else router.replace(next);
+        if (exchangeError) setError("O link expirou ou já foi usado. Solicite um novo e-mail.");
+        else router.replace(getAuthCallbackDestination(params.get("next"), "/"));
+        return;
+      }
+
+      const fragment = window.location.hash;
+      if (fragment) window.history.replaceState(window.history.state, "", window.location.pathname);
+      const result = parseAuthCallbackFragment(fragment, params.get("next"));
+      if (result.kind === "error") {
+        if (active) setError("O link expirou ou não é mais válido. Solicite um novo e-mail.");
+        return;
+      }
+      if (result.kind !== "tokens") {
+        if (active) setError("O link está incompleto ou expirou. Solicite um novo e-mail.");
+        return;
+      }
+
+      const { error: sessionError } = await supabase.auth.setSession({
+        access_token: result.accessToken,
+        refresh_token: result.refreshToken,
       });
-    } catch {
-      setError("Não foi possível conectar ao Supabase. Verifique as variáveis públicas de ambiente.");
+      if (!active) return;
+      if (sessionError) setError("O link expirou ou já foi usado. Solicite um novo e-mail.");
+      else router.replace(result.destination);
     }
+
+    validateLink().catch(() => {
+      if (active) setError("Não foi possível validar o link. Verifique sua conexão e solicite um novo e-mail.");
+    });
     return () => {
       active = false;
     };

@@ -4,20 +4,23 @@ Plataforma **privada** de consultoria, diagnóstico, planejamento e gestão estr
 
 ## Status
 
-**Fase 1 · Etapa 1.1 (revisada) — fundação do banco de dados e da segurança.**
-Código escrito e revisado. **Validação real em PostgreSQL/Supabase concluída no GitHub Actions** ([execução 52165080838](https://github.com/adminlvgestao-ui/lv-intelligence/actions/runs/52165080838)).
-Veja `docs/TESTES.md` para a matriz completa do que foi executado e do que está pendente.
+**Etapa 3 concluída; correção do primeiro acesso (Etapa 3.1) em revisão.** Produção está publicada em `https://lv-intelligence.vercel.app/`, com o projeto Supabase hospedado. As migrations 0001–0005 foram aplicadas em produção; a 0005 foi aplicada pelo SQL Editor para corrigir privilégios da `service_role`. O administrador inicial foi provisionado, configurou TOTP e acessou o dashboard. Esta branch corrige os retornos de convite/recuperação, a exibição do QR e detalhes de UX; a Etapa 4 ainda não foi iniciada.
+
+No Supabase, mantenha a **Site URL** como `https://lv-intelligence.vercel.app` e inclua `https://lv-intelligence.vercel.app/auth/callback**` em **Authentication → URL Configuration → Redirect URLs**, para permitir o callback com `?next=/reset-password`.
+Veja `docs/TESTES.md` para a matriz de testes do banco e o que permanece pendente.
 
 | Item | Situação |
 |---|---|
 | Estrutura Next.js + TypeScript + Tailwind | escrita |
-| Banco (organização, perfis, auditoria, clientes, empreendimentos, projetos, vistorias, arquivos) — 4 migrações versionadas | migrações 0001–0003 aplicadas do zero; 0004 aplicada e reaplicada sobre dados existentes sem alterá-los (CI ✅) |
+| Banco (organização, perfis, auditoria, clientes, empreendimentos, projetos, vistorias, arquivos) — 5 migrações versionadas | 0001–0005 aplicadas em produção; 0004 provada sobre dados existentes e 0005 com grants explícitos para provisionamento |
 | RLS em todas as tabelas, exigindo sessão aal2 | testes pgTAP com JWT simulado: 58 asserções de RLS, auditoria e Storage passaram (CI ✅) |
 | Fluxo **real** de MFA (TOTP no GoTrue local) | login por senha, restrições aal1, TOTP incorreto recusado e correto aceito; JWT aal2 e isolamento verificados (CI ✅) |
 | Auditoria imutável e **minimizada (LGPD)** | testes pgTAP passaram; limitações em `docs/AUDITORIA_LGPD.md` |
 | Backup/restauração com perda completa (public + private, políticas e buckets do Storage, arquivos) em 3 componentes | teste preservado para workflow manual, **não executado**; `auth`/2FA fora do backup; produção sem backup configurado |
 | Provisionamento seguro do administrador | fluxo real passou: provisionamento idempotente, cadastro público recusado e segundo administrador recusado sem convite órfão (CI ✅) |
-| Login, recuperação de senha, 2FA e página inicial protegida | implementação da Etapa 3 em branch; publicação hospedada pendente de configurar os projetos e variáveis de ambiente |
+| Login, recuperação de senha, 2FA e página inicial protegida | publicado; administrador inicial provisionado e TOTP ativo |
+| Correção do primeiro acesso (Etapa 3.1) | em branch; convite com fragmento de sessão, QR TOTP, rate limit de recuperação, visibilidade de senha e grants da `service_role` |
+| Etapa 4 | ainda não iniciada |
 
 ## Estrutura
 
