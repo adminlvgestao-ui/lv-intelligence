@@ -42,6 +42,19 @@ describe("segredos fora do código do navegador", () => {
   });
 });
 
+describe("controles para mostrar e ocultar senha", () => {
+  it("começam ocultos e usam botões acessíveis que não enviam formulários", () => {
+    const login = readFileSync(path.join(root, "src/app/page.tsx"), "utf8");
+    const reset = readFileSync(path.join(root, "src/app/reset-password/page.tsx"), "utf8");
+    for (const source of [login, reset]) {
+      expect(source).toMatch(/useState\(false\)/);
+      expect(source).toMatch(/type=\{show(?:Confirm)?Password \? "text" : "password"\}/);
+      expect(source).toMatch(/type="button"[\s\S]*?aria-label=\{show(?:Confirm)?Password \? "Ocultar senha" : "Mostrar senha"\}/);
+    }
+    expect(reset.match(/aria-label=\{show(?:Confirm)?Password \? "Ocultar senha" : "Mostrar senha"\}/g)).toHaveLength(2);
+  });
+});
+
 describe("cabeçalhos HTTP de segurança", () => {
   it("são aplicados a todas as rotas", async () => {
     const rules = await nextConfig.headers!();

@@ -63,6 +63,22 @@ input {
   @apply border-lv-accent ring-2 ring-lv-accent/20;
 }
 
+.password-input-wrap {
+  @apply relative;
+}
+
+.password-input-wrap input {
+  @apply pr-14;
+}
+
+.password-toggle {
+  @apply absolute right-1 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-md text-lv-muted transition hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-lv-accent;
+}
+
+.password-toggle svg {
+  @apply h-5 w-5;
+}
+
 .primary-button,
 .secondary-button {
   @apply min-h-12 rounded-lg px-5 font-semibold transition disabled:cursor-not-allowed disabled:opacity-60;
