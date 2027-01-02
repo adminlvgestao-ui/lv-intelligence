@@ -59,6 +59,20 @@ input {
   @apply min-h-12 w-full rounded-lg border border-white/15 bg-lv-900 px-4 text-base text-white outline-none transition;
 }
 
+.form-stack select,
+.form-stack textarea {
+  @apply min-h-12 w-full rounded-lg border border-white/15 bg-lv-900 px-4 py-3 text-base text-white outline-none transition;
+}
+
+.form-stack input[type="file"] {
+  @apply h-auto py-3;
+}
+
+.form-stack select:focus,
+.form-stack textarea:focus {
+  @apply border-lv-accent ring-2 ring-lv-accent/20;
+}
+
 .form-stack input:focus {
   @apply border-lv-accent ring-2 ring-lv-accent/20;
 }
@@ -142,6 +156,81 @@ input {
 
 .dashboard-heading {
   @apply flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between;
+}
+
+.dashboard-logo {
+  @apply mb-4 h-12 w-12;
+}
+
+.section-title {
+  @apply mt-8 text-lg font-semibold text-white;
+}
+
+.summary-grid {
+  @apply mt-4 grid gap-3 sm:grid-cols-3;
+}
+
+.summary-card,
+.registry-item {
+  @apply rounded-xl border border-white/10 bg-lv-900/60 p-4;
+}
+
+.summary-card {
+  @apply flex min-h-28 flex-col justify-between;
+}
+
+.summary-card span,
+.registry-item p {
+  @apply text-sm leading-6 text-lv-muted;
+}
+
+.summary-card strong {
+  @apply text-3xl font-semibold text-lv-accent;
+}
+
+.registry-nav {
+  @apply my-6 flex flex-wrap gap-2;
+}
+
+.registry-nav a {
+  @apply min-h-11 rounded-lg border border-white/15 px-4 py-3 text-sm font-medium text-lv-accent hover:bg-white/10;
+}
+
+.registry-form {
+  @apply mt-6 rounded-xl border border-white/10 bg-lv-900/50 p-4 sm:p-6;
+}
+
+.registry-form .section-title {
+  @apply mt-0;
+}
+
+.field-grid {
+  @apply grid gap-3 sm:grid-cols-2;
+}
+
+.field-grid > div {
+  @apply flex min-w-0 flex-col gap-3;
+}
+
+.registry-list {
+  @apply mt-8 grid gap-3;
+}
+
+.registry-item h3 {
+  @apply text-base font-semibold text-white;
+}
+
+.registry-subitem {
+  @apply mt-3 grid gap-1 border-t border-white/10 pt-3 text-sm text-lv-text;
+}
+
+.registry-subitem span,
+.registry-subitem p {
+  @apply text-sm leading-6 text-lv-muted;
+}
+
+.registry-photo {
+  @apply mt-2 max-h-64 w-full rounded-lg object-cover;
 }
 
 .profile-details {

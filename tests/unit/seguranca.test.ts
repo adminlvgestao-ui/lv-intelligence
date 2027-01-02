@@ -14,12 +14,41 @@ function walk(dir: string): string[] {
 
 describe("segredos fora do código do navegador", () => {
   const sourceFiles = walk(path.join(root, "src")).filter((f) => /\.(ts|tsx|js|jsx|css)$/.test(f));
+  const browserFiles = sourceFiles.filter((f) =>
+    !f.endsWith(path.join("lib", "supabase", "admin.ts"))
+    && !f.endsWith(path.join("app", "api", "team", "invite", "route.ts")),
+  );
 
-  it("nenhum arquivo de src/ referencia chaves secretas", () => {
-    const offenders = sourceFiles.filter((f) =>
-      /SERVICE_ROLE|ANTHROPIC_API_KEY|sb_secret_/.test(readFileSync(f, "utf8")),
+  it("nenhum código de navegador referencia chaves secretas", () => {
+    const offenders = browserFiles.filter((f) =>
+      /SUPABASE_SERVICE_ROLE_KEY|ANTHROPIC_API_KEY|sb_secret_/.test(readFileSync(f, "utf8")),
     );
     expect(offenders).toEqual([]);
+  });
+
+  it("cliente administrativo é exclusivo do servidor", () => {
+    const adminClient = readFileSync(path.join(root, "src/lib/supabase/admin.ts"), "utf8");
+    const invitationRoute = readFileSync(path.join(root, "src/app/api/team/invite/route.ts"), "utf8");
+    expect(adminClient).toContain('import "server-only"');
+    expect(adminClient).toContain("process.env.SUPABASE_SERVICE_ROLE_KEY");
+    expect(invitationRoute).toContain('import { createSupabaseAdminClient } from "@/lib/supabase/admin"');
+  });
+
+  it("convites exigem dono ativo e sessão aal2", () => {
+    const invitationRoute = readFileSync(path.join(root, "src/app/api/team/invite/route.ts"), "utf8");
+    expect(invitationRoute).toContain("assurance.currentLevel !== \"aal2\"");
+    expect(invitationRoute).toContain('profile.role !== "owner"');
+    expect(invitationRoute).toContain('["central", "ronda", "financeiro", "rh", "funcionario"]');
+  });
+
+  it("marca LV Intelligence com escudo azul e circuito verde-água em SVG leve", () => {
+    const logoPath = path.join(root, "public/logo-lv.svg");
+    const logo = readFileSync(logoPath, "utf8");
+    expect(statSync(logoPath).size).toBeLessThan(2048);
+    expect(logo).toContain("#0B1F33");
+    expect(logo).toContain("#22D3C5");
+    expect(logo).toContain("#1E6FD9");
+    expect(logo).not.toMatch(/#D4AF37|Federal Monitoramento|LV Segurança/i);
   });
 
   it(".env.example não coloca segredos em variáveis NEXT_PUBLIC_", () => {
@@ -39,6 +68,8 @@ describe("segredos fora do código do navegador", () => {
     const authConfig = readFileSync(path.join(root, "supabase/config.toml"), "utf8");
     expect(login).not.toMatch(/auth\.signUp\s*\(/);
     expect(authConfig).toMatch(/^enable_signup = false$/m);
+    expect(readFileSync(path.join(root, "supabase/migrations/20260101000006_roles_and_base_registries.sql"), "utf8"))
+      .toContain("auth.role(), '') <> 'service_role'");
   });
 });
 

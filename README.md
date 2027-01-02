@@ -4,7 +4,7 @@ Plataforma **privada** de consultoria, diagnóstico, planejamento e gestão estr
 
 ## Status
 
-**Etapa 3 concluída; correção do primeiro acesso (Etapa 3.1) em revisão.** Produção está publicada em `https://lv-intelligence.vercel.app/`, com o projeto Supabase hospedado. As migrations 0001–0005 foram aplicadas em produção; a 0005 foi aplicada pelo SQL Editor para corrigir privilégios da `service_role`. O administrador inicial foi provisionado, configurou TOTP e acessou o dashboard. Esta branch corrige os retornos de convite/recuperação, a exibição do QR e detalhes de UX; a Etapa 4 ainda não foi iniciada.
+**Etapa 3 concluída; correção do primeiro acesso (Etapa 3.1) mesclada.** Produção está publicada em `https://lv-intelligence.vercel.app/`, com o projeto Supabase hospedado. As migrations 0001–0005 foram aplicadas em produção; a 0005 foi aplicada pelo SQL Editor para corrigir privilégios da `service_role`. O administrador inicial foi provisionado, configurou TOTP e acessou o dashboard. A Etapa 4 está em revisão nesta branch e ainda não foi mesclada.
 
 No Supabase, mantenha a **Site URL** como `https://lv-intelligence.vercel.app` e inclua `https://lv-intelligence.vercel.app/auth/callback**` em **Authentication → URL Configuration → Redirect URLs**, para permitir o callback com `?next=/reset-password`.
 Veja `docs/TESTES.md` para a matriz de testes do banco e o que permanece pendente.
@@ -12,15 +12,30 @@ Veja `docs/TESTES.md` para a matriz de testes do banco e o que permanece pendent
 | Item | Situação |
 |---|---|
 | Estrutura Next.js + TypeScript + Tailwind | escrita |
-| Banco (organização, perfis, auditoria, clientes, empreendimentos, projetos, vistorias, arquivos) — 5 migrações versionadas | 0001–0005 aplicadas em produção; 0004 provada sobre dados existentes e 0005 com grants explícitos para provisionamento |
+| Banco (organização, perfis, auditoria, clientes, empreendimentos, projetos, vistorias, arquivos) — migrations numeradas desde 0001 | 0001–0005 aplicadas em produção; 0006 (papéis e cadastros-base) nesta branch |
 | RLS em todas as tabelas, exigindo sessão aal2 | testes pgTAP com JWT simulado: 58 asserções de RLS, auditoria e Storage passaram (CI ✅) |
 | Fluxo **real** de MFA (TOTP no GoTrue local) | login por senha, restrições aal1, TOTP incorreto recusado e correto aceito; JWT aal2 e isolamento verificados (CI ✅) |
 | Auditoria imutável e **minimizada (LGPD)** | testes pgTAP passaram; limitações em `docs/AUDITORIA_LGPD.md` |
 | Backup/restauração com perda completa (public + private, políticas e buckets do Storage, arquivos) em 3 componentes | teste preservado para workflow manual, **não executado**; `auth`/2FA fora do backup; produção sem backup configurado |
 | Provisionamento seguro do administrador | fluxo real passou: provisionamento idempotente, cadastro público recusado e segundo administrador recusado sem convite órfão (CI ✅) |
 | Login, recuperação de senha, 2FA e página inicial protegida | publicado; administrador inicial provisionado e TOTP ativo |
-| Correção do primeiro acesso (Etapa 3.1) | em branch; convite com fragmento de sessão, QR TOTP, rate limit de recuperação, visibilidade de senha e grants da `service_role` |
-| Etapa 4 | ainda não iniciada |
+| Correção do primeiro acesso (Etapa 3.1) | mesclada: convite com fragmento de sessão, QR TOTP, rate limit de recuperação, visibilidade de senha e grants da `service_role` |
+| Estrutura empresarial (Etapa 4) | em revisão nesta branch: papéis por setor, cadastros-base, convites da equipe e dashboard do dono |
+
+Para habilitar convites da equipe no deploy, configure `SUPABASE_SERVICE_ROLE_KEY` como variável **server-only** no Vercel. Nunca use prefixo `NEXT_PUBLIC_`, não a coloque no repositório e não a exponha em logs. A migration 0006 mantém RLS e exige `aal2` em todos os módulos.
+
+### Acesso por setor (Etapa 4)
+
+| Papel | Acesso nesta etapa |
+|---|---|
+| Dono | Visão geral e todos os cadastros da própria empresa; pode convidar pessoas e atribuir setor |
+| Central | Clientes, imóveis/postos e suas fotos |
+| Ronda | Consulta aos cadastros-base de postos e fotos vinculadas; operação de ronda fica para etapa futura |
+| Financeiro | Sem dados financeiros/operacionais nesta etapa |
+| RH | Cadastros-base de funcionários e prestadores |
+| Funcionário | Somente o próprio cadastro de equipe |
+
+Todo acesso continua exigindo sessão `aal2` e filtragem por `organization_id`. Novos usuários entram por convite do dono, definem sua senha e configuram TOTP no primeiro acesso; não há cadastro público.
 
 ## Estrutura
 
@@ -38,10 +53,11 @@ tests/node/                testes (node:test): SQL estático, guardas dos script
 
 ## Princípios de segurança
 
-- Autorização em duas camadas: servidor e RLS no banco. O banco só entrega dados a usuário ativo, `owner` e com sessão **2FA (aal2)**.
+- Autorização em duas camadas: servidor e RLS no banco. O banco só entrega os módulos autorizados a usuário ativo, com sessão **2FA (aal2)** e isolada pela organização.
 - Chaves secretas somente no servidor / GitHub Secrets. Nunca em variáveis `NEXT_PUBLIC_*`.
 - Auditoria sem dados pessoais (só colunas autorizadas por tabela); ver `docs/AUDITORIA_LGPD.md`.
 - Sem cadastro público. Primeiro administrador por convite (ele define a própria senha; nenhuma senha é criada ou impressa).
+- Convites de equipe são enviados pelo servidor; `SUPABASE_SERVICE_ROLE_KEY` só pode existir como variável server-only no Vercel. O cliente nunca recebe essa chave.
 - Histórico de auditoria gravado só por gatilhos; ninguém altera ou apaga (nem a `service_role`).
 - Preservação de dados: exclusão física bloqueada (usa-se `deleted_at`), chaves estrangeiras `RESTRICT`, migrações sem `DROP`/`DELETE`.
 
