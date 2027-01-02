@@ -34,13 +34,14 @@ jobs:
         with:
           version: 3.8.0
 
-      # 0004 é testada sobre dados existentes; 0005–0006 são aplicadas depois, em sequência.
-      - name: Separar as migrações 0004–0006 para testes controlados
+      # 0004 é testada sobre dados existentes; 0005–0007 são aplicadas depois, em sequência.
+      - name: Separar as migrações 0004–0007 para testes controlados
         run: |
           mkdir -p /tmp/migracoes-pendentes
           mv supabase/migrations/20260101000004_*.sql /tmp/migracoes-pendentes/
           mv supabase/migrations/20260101000005_*.sql /tmp/migracoes-pendentes/
           mv supabase/migrations/20260101000006_*.sql /tmp/migracoes-pendentes/
+          mv supabase/migrations/20260101000007_*.sql /tmp/migracoes-pendentes/
 
       - name: Subir Supabase local (migrações 0001–0003 do zero)
         run: supabase start -x studio,imgproxy,edge-runtime,logflare,vector
@@ -65,6 +66,11 @@ jobs:
       - name: Aplicar papéis e cadastros-base (migration 0006)
         run: |
           mv /tmp/migracoes-pendentes/20260101000006_*.sql supabase/migrations/
+          supabase db push --local --yes
+
+      - name: Aplicar organização operacional (migration 0007)
+        run: |
+          mv /tmp/migracoes-pendentes/20260101000007_*.sql supabase/migrations/
           supabase db push --local --yes
 
       - name: Testes do banco (RLS, auditoria, storage) — JWT SIMULADO

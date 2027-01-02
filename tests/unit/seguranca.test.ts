@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import nextConfig from "../../next.config.mjs";
+import { clientServices } from "../../src/lib/services";
 
 const root = process.cwd();
 
@@ -83,6 +84,38 @@ describe("controles para mostrar e ocultar senha", () => {
       expect(source).toMatch(/type="button"[\s\S]*?aria-label=\{show(?:Confirm)?Password \? "Ocultar senha" : "Mostrar senha"\}/);
     }
     expect(reset.match(/aria-label=\{show(?:Confirm)?Password \? "Ocultar senha" : "Mostrar senha"\}/g)).toHaveLength(2);
+  });
+});
+
+describe("organização operacional", () => {
+  const operationalSql = readFileSync(
+    path.join(root, "supabase/migrations/20260101000007_operational_organization.sql"),
+    "utf8",
+  );
+  const accessSql = readFileSync(
+    path.join(root, "supabase/migrations/20260101000006_roles_and_base_registries.sql"),
+    "utf8",
+  );
+
+  it("mantém as seis categorias de serviço sincronizadas com a migration", () => {
+    const values = ["ronda", "monitoramento", "escolta", "posto_fixo", "evento_extra", "projeto_seguranca"];
+    expect(clientServices.map((service) => service.value)).toEqual(values);
+    for (const value of values) expect(operationalSql).toContain(`'${value}'`);
+  });
+
+  it("protege ponto, alertas e escalas com RLS e contexto de funcionário", () => {
+    for (const table of ["property_workers", "service_extras", "extra_assignments", "worker_notifications", "post_occurrences", "attendance_entries"]) {
+      expect(operationalSql).toMatch(new RegExp(`alter table public\\.${table} enable row level security`));
+    }
+    expect(operationalSql).toContain("private.user_org_id()");
+    expect(accessSql).toContain("coalesce((select auth.jwt()) ->> 'aal', '') = 'aal2'");
+    expect(operationalSql).toContain("private.worker_assigned_to_property(property_id)");
+    expect(operationalSql).toContain("grant select on table public.attendance_entries to authenticated");
+    expect(operationalSql).toContain("attendance_one_open_shift_per_worker");
+    expect(operationalSql).toContain("set public = false");
+    expect(operationalSql).toContain("array['image/jpeg','image/png','image/webp']");
+    expect(operationalSql).toContain("public.punch_worker");
+    expect(operationalSql).toContain("private.notify_extra_assignment");
   });
 });
 

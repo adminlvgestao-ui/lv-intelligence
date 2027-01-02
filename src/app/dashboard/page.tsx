@@ -3,6 +3,7 @@ import { requireDashboardAccess } from "@/lib/access";
 import type { UserRole } from "@/lib/auth-flow";
 import LogoutButton from "./logout-button";
 import RegistryNav from "./registry-nav";
+import { clientServices } from "@/lib/services";
 
 export const dynamic = "force-dynamic";
 
@@ -24,6 +25,17 @@ export default async function Dashboard() {
     .eq("id", access.userId)
     .maybeSingle();
   const { data: counts, error: countsError } = await supabase.rpc("dashboard_summary");
+  const { data: upcomingExtras, error: extrasError } = access.role === "owner"
+    ? await supabase
+      .from("service_extras")
+      .select("id,service_date,start_time,end_time,clients(name),properties(name)")
+      .gte("service_date", new Date().toISOString().slice(0, 10))
+      .eq("status", "agendado")
+      .is("deleted_at", null)
+      .order("service_date")
+      .order("start_time")
+      .limit(5)
+    : { data: [], error: null };
   const canSeeCentral = access.role === "owner" || access.role === "central";
   const canSeeRonda = access.role === "owner" || access.role === "ronda";
   const canSeeRh = access.role === "owner" || access.role === "rh";
@@ -57,9 +69,31 @@ export default async function Dashboard() {
               <article className="summary-card"><span>Postos de serviço</span><strong>{counts.properties ?? 0}</strong></article>
               <article className="summary-card"><span>Funcionários e prestadores</span><strong>{counts.workers ?? 0}</strong></article>
             </div>
+            <h3 className="section-title">Clientes por serviço</h3>
+            <div className="summary-grid">
+              {clientServices.map(({ value, label }) => (
+                <article className="summary-card" key={value}>
+                  <span>{label}</span>
+                  <strong>{counts.services?.[value] ?? 0}</strong>
+                </article>
+              ))}
+            </div>
+            <h3 className="section-title">Próximos extras</h3>
+            {extrasError ? <p className="feedback error" role="alert">Não foi possível carregar os próximos extras.</p>
+              : (upcomingExtras ?? []).length === 0 ? <p className="muted">Não há extras futuros agendados.</p>
+                : <div className="registry-list">
+                  {(upcomingExtras ?? []).map((extra) => {
+                    const client = Array.isArray(extra.clients) ? extra.clients[0] : extra.clients;
+                    const property = Array.isArray(extra.properties) ? extra.properties[0] : extra.properties;
+                    return <article className="registry-item" key={extra.id}>
+                      <strong>{client?.name ?? "Cliente"} · {property?.name ?? "Posto"}</strong>
+                      <p>{extra.service_date} · {extra.start_time.slice(0, 5)}–{extra.end_time.slice(0, 5)}</p>
+                    </article>;
+                  })}
+                </div>}
           </section>
         ) : null}
-        <RegistryNav canSeeCentral={canSeeCentral} canSeeRonda={canSeeRonda} canSeeRh={canSeeRh} canInvite={canInvite} />
+        <RegistryNav canSeeCentral={canSeeCentral} canSeeRonda={canSeeRonda} canSeeRh={canSeeRh} canInvite={canInvite} canSeeEmployee={access.role === "funcionario"} />
         <p className="muted">Acesso limitado ao setor atribuído; todos os dados permanecem isolados por empresa.</p>
       </section>
     </main>
