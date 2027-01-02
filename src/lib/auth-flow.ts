@@ -4,6 +4,8 @@ export type TotpFactor = {
   status: string;
 };
 
+export type UserRole = "owner" | "central" | "ronda" | "financeiro" | "rh" | "funcionario";
+
 export function canEnterDashboard(userId: string | null | undefined, currentLevel: string | null | undefined) {
   return Boolean(userId) && currentLevel === "aal2";
 }
