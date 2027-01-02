@@ -63,7 +63,9 @@ jobs:
           supabase db push --local --yes
 
       - name: Aplicar papéis e cadastros-base (migration 0006)
-        run: supabase db push --local --yes
+        run: |
+          mv /tmp/migracoes-pendentes/20260101000006_*.sql supabase/migrations/
+          supabase db push --local --yes
 
       - name: Testes do banco (RLS, auditoria, storage) — JWT SIMULADO
         run: supabase test db
