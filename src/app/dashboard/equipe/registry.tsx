@@ -11,6 +11,19 @@ type Worker = {
   job_title: string | null;
   is_active: boolean;
 };
+type AttendanceEntry = {
+  id: string;
+  worker_id: string;
+  worker_name: string;
+  clock_in_at: string;
+  clock_out_at: string | null;
+  clock_in_latitude: number | null;
+  clock_in_longitude: number | null;
+  clock_out_latitude: number | null;
+  clock_out_longitude: number | null;
+  clock_in_photo_url: string | null;
+  clock_out_photo_url: string | null;
+};
 
 const roles = [
   ["central", "Central"],
@@ -20,7 +33,15 @@ const roles = [
   ["funcionario", "Funcionário"],
 ];
 
-export default function TeamRegistry({ canInvite, workers }: { canInvite: boolean; workers: Worker[] }) {
+export default function TeamRegistry({
+  canInvite,
+  workers,
+  attendance,
+}: {
+  canInvite: boolean;
+  workers: Worker[];
+  attendance: AttendanceEntry[];
+}) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
@@ -93,6 +114,24 @@ export default function TeamRegistry({ canInvite, workers }: { canInvite: boolea
             <p>{worker.email}{worker.phone ? ` · ${worker.phone}` : ""}</p>
             <p>{worker.employment_type === "clt" ? "CLT" : "CNPJ / MEI"}{worker.job_title ? ` · ${worker.job_title}` : ""}</p>
             <span className="muted">{worker.is_active ? "Ativo" : "Inativo"}</span>
+          </article>
+        ))}
+      </section>
+      <section className="registry-list">
+        <h2 className="section-title">Registros de ponto</h2>
+        {attendance.length === 0 ? <p className="muted">Ainda não há registros de ponto.</p> : attendance.map((entry) => (
+          <article className="registry-item" key={entry.id}>
+            <h3>{entry.worker_name}</h3>
+            <p>Entrada: {new Date(entry.clock_in_at).toLocaleString("pt-BR")}</p>
+            {entry.clock_in_latitude !== null && entry.clock_in_longitude !== null
+              ? <p>Localização da entrada: {entry.clock_in_latitude.toFixed(5)}, {entry.clock_in_longitude.toFixed(5)}</p>
+              : <p>Localização da entrada: indisponível</p>}
+            {entry.clock_in_photo_url && <a className="secondary-button" href={entry.clock_in_photo_url} target="_blank" rel="noreferrer">Ver foto da entrada</a>}
+            <p>Saída: {entry.clock_out_at ? new Date(entry.clock_out_at).toLocaleString("pt-BR") : "Em andamento"}</p>
+            {entry.clock_out_latitude !== null && entry.clock_out_longitude !== null
+              ? <p>Localização da saída: {entry.clock_out_latitude.toFixed(5)}, {entry.clock_out_longitude.toFixed(5)}</p>
+              : entry.clock_out_at ? <p>Localização da saída: indisponível</p> : null}
+            {entry.clock_out_photo_url && <a className="secondary-button" href={entry.clock_out_photo_url} target="_blank" rel="noreferrer">Ver foto da saída</a>}
           </article>
         ))}
       </section>

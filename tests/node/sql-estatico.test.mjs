@@ -38,10 +38,16 @@ test("toda tabela criada em public tem RLS ativado", () => {
 
 test("auditoria (LGPD): toda tabela tem lista explícita de colunas auditáveis, sem dados pessoais", () => {
   const created = [...sql.matchAll(/create table public\.(\w+)/gi)].map((m) => m[1]).filter((t) => t !== "audit_log");
-  const calls = [...sql.matchAll(/apply_standard_triggers\('(\w+)',\s*array\[([^\]]*)\]\)/g)];
-  assert.deepEqual(calls.map((c) => c[1]).sort(), [...created].sort(), "toda tabela auditada precisa declarar suas colunas");
+  const audited = new Map(
+    [...sql.matchAll(/apply_standard_triggers\(\s*'(\w+)'\s*,\s*array\[([^\]]*)\]\s*\)/g)]
+      .map(([, table, cols]) => [table, cols]),
+  );
+  for (const [, table, cols] of sql.matchAll(/create trigger \w+\s+after insert or update or delete on public\.(\w+)\s+for each row execute function private\.audit_row\(([^)]*)\)/gi)) {
+    audited.set(table, cols);
+  }
+  assert.deepEqual([...audited.keys()].sort(), [...created].sort(), "toda tabela auditada precisa declarar suas colunas");
   const personal = ["name", "email", "full_name", "document", "phone", "contact_name", "notes", "summary", "street", "number", "district", "city", "state", "zip_code", "storage_path", "original_name", "mime_type"];
-  for (const [, table, cols] of calls) {
+  for (const [table, cols] of audited) {
     const list = [...cols.matchAll(/'(\w+)'/g)].map((m) => m[1]);
     const leak = list.filter((c) => personal.includes(c));
     assert.deepEqual(leak, [], `${table}: colunas pessoais na auditoria: ${leak}`);

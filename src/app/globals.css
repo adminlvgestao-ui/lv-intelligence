@@ -204,6 +204,43 @@ input {
   @apply mt-0;
 }
 
+.service-options {
+  @apply grid gap-2 rounded-lg border border-white/10 p-4 sm:grid-cols-2;
+}
+
+.service-options legend {
+  @apply px-2 text-sm font-medium text-lv-text;
+}
+
+.service-options label {
+  @apply flex min-h-11 items-center gap-3 text-sm text-lv-text;
+}
+
+.service-options input {
+  @apply h-5 w-5 accent-lv-accent;
+}
+
+.service-options.compact {
+  @apply mt-4;
+}
+
+.service-edit,
+.occurrence-form {
+  @apply mt-5 grid gap-3 border-t border-white/10 pt-4;
+}
+
+.filter-row {
+  @apply grid gap-3;
+}
+
+.filter-row .section-title {
+  @apply mt-0;
+}
+
+.filter-row select {
+  @apply w-full;
+}
+
 .field-grid {
   @apply grid gap-3 sm:grid-cols-2;
 }

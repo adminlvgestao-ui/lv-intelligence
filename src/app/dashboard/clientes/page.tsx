@@ -6,11 +6,11 @@ import CustomerRegistry from "./registry";
 export const dynamic = "force-dynamic";
 
 export default async function CustomersPage() {
-  const access = await requireDashboardAccess(["owner", "central"]);
+  const access = await requireDashboardAccess(["owner", "central", "ronda", "funcionario"]);
   const supabase = await createSupabaseServerClient();
   const { data: clientRows, error } = await supabase
     .from("clients")
-    .select("id,name,document,email,phone,properties(id,name,property_type,city,state,characteristics,photo_path)")
+    .select("id,name,document,email,phone,services,properties(id,name,property_type,city,state,characteristics,photo_path)")
     .is("deleted_at", null)
     .order("name");
   const clients = await Promise.all((clientRows ?? []).map(async (client) => ({
@@ -29,9 +29,9 @@ export default async function CustomersPage() {
       <section className="dashboard-card">
         <p className="eyebrow">LV INTELLIGENCE · CADASTROS</p>
         <h1>Clientes finais</h1>
-        <RegistryNav canSeeCentral canSeeRonda={false} canSeeRh={false} canInvite={access.role === "owner"} />
+        <RegistryNav canSeeCentral={access.role === "owner" || access.role === "central"} canSeeRonda={access.role === "owner" || access.role === "ronda"} canSeeRh={access.role === "owner" || access.role === "rh"} canInvite={access.role === "owner"} />
         {error ? <p className="feedback error" role="alert">Não foi possível carregar os clientes.</p> : null}
-        <CustomerRegistry organizationId={access.organizationId} clients={clients ?? []} />
+        <CustomerRegistry organizationId={access.organizationId} role={access.role} clients={clients ?? []} />
       </section>
     </main>
   );
